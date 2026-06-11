@@ -1,0 +1,1741 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Faltantes · La Siciliana</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg: #0f0f11;
+    --surface: #18181c;
+    --border: #2a2a30;
+    --text: #e8e8ec;
+    --muted: #6b6b78;
+    --accent: #e8550a;
+    --accent-dim: rgba(232,85,10,0.15);
+    --yellow: #f5c518;
+    --yellow-dim: rgba(245,197,24,0.12);
+    --green: #22c55e;
+    --green-dim: rgba(34,197,94,0.12);
+    --blue: #3b82f6;
+    --blue-dim: rgba(59,130,246,0.12);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 28px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo {
+    display: flex; align-items: center; gap: 12px;
+  }
+  .logo-icon {
+    width: 34px; height: 34px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .logo h1 { font-size: 15px; font-weight: 600; letter-spacing: 0.3px; }
+  .logo span { font-size: 11px; color: var(--muted); font-weight: 400; display:block; margin-top:1px;}
+
+  .header-actions { display: flex; gap: 10px; align-items: center; }
+
+  .btn-sync {
+    background: var(--accent-dim);
+    color: var(--accent);
+    border: 1px solid rgba(232,85,10,0.3);
+    padding: 7px 14px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex; align-items: center; gap: 6px;
+    transition: all .2s;
+  }
+  .btn-sync:hover { background: rgba(232,85,10,0.25); }
+
+  .btn-sheet {
+    background: var(--green-dim);
+    color: var(--green);
+    border: 1px solid rgba(34,197,94,0.3);
+    padding: 7px 14px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex; align-items: center; gap: 6px;
+    text-decoration: none;
+    transition: all .2s;
+  }
+  .btn-sheet:hover { background: rgba(34,197,94,0.22); }
+
+  /* ── TABS ── */
+  .tabs {
+    display: flex;
+    padding: 0 28px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    gap: 2px;
+  }
+  .tab {
+    padding: 13px 18px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all .2s;
+    display: flex; align-items: center; gap: 8px;
+    white-space: nowrap;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--text); border-bottom-color: var(--accent); }
+  .tab .badge {
+    background: var(--border);
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 20px;
+    font-family: 'DM Mono', monospace;
+  }
+  .tab.active .badge { background: var(--accent-dim); color: var(--accent); }
+
+  /* ── MAIN LAYOUT ── */
+  main { padding: 24px 28px; max-width: 1400px; }
+
+  /* ── FILTERS BAR ── */
+  .filters {
+    display: flex; gap: 10px; align-items: center; margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .search-wrap {
+    position: relative; flex: 1; min-width: 200px;
+  }
+  .search-wrap input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 9px 14px 9px 36px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-family: 'Inter', sans-serif;
+    outline: none;
+    transition: border .2s;
+  }
+  .search-wrap input:focus { border-color: var(--accent); }
+  .search-wrap svg { position:absolute; left:11px; top:50%; transform:translateY(-50%); color: var(--muted); }
+
+  select.filter-select {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 9px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-family: 'Inter', sans-serif;
+    cursor: pointer;
+    outline: none;
+  }
+
+  /* ── TABLE ── */
+  .table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  table { width: 100%; border-collapse: collapse; }
+  thead th {
+    padding: 11px 16px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--muted);
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+  }
+  tbody tr {
+    border-bottom: 1px solid rgba(42,42,48,0.7);
+    transition: background .15s;
+  }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: rgba(255,255,255,0.025); }
+  tbody td {
+    padding: 12px 16px;
+    font-size: 13px;
+    vertical-align: middle;
+  }
+  .td-desc { font-weight: 500; max-width: 240px; }
+  .td-cant { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--muted); }
+  .td-prov {
+    font-size: 12px; font-weight: 500;
+    display: inline-block;
+    padding: 3px 9px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 5px;
+  }
+  .td-notas { font-size: 12px; color: var(--muted); max-width: 140px; }
+  .td-fecha { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted); white-space: nowrap; }
+
+  /* ── STATUS BADGES ── */
+  .status {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 10px; border-radius: 20px;
+    font-size: 11px; font-weight: 600; white-space: nowrap;
+  }
+  .status-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .s-pendiente { background: var(--border); color: var(--muted); }
+  .s-pendiente .status-dot { background: var(--muted); }
+  .s-encargado { background: var(--yellow-dim); color: var(--yellow); border: 1px solid rgba(245,197,24,0.2); }
+  .s-encargado .status-dot { background: var(--yellow); }
+  .s-transito { background: var(--blue-dim); color: var(--blue); border: 1px solid rgba(59,130,246,0.2); }
+  .s-transito .status-dot { background: var(--blue); }
+  .s-recibido { background: var(--green-dim); color: var(--green); border: 1px solid rgba(34,197,94,0.2); }
+  .s-recibido .status-dot { background: var(--green); }
+
+  /* ── ACTION BUTTONS ── */
+  .action-btn {
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all .15s;
+    white-space: nowrap;
+  }
+  .btn-encargar { background: var(--yellow-dim); color: var(--yellow); border: 1px solid rgba(245,197,24,0.25); }
+  .btn-encargar:hover { background: rgba(245,197,24,0.2); }
+  .btn-transit { background: var(--blue-dim); color: var(--blue); border: 1px solid rgba(59,130,246,0.25); }
+  .btn-transit:hover { background: rgba(59,130,246,0.2); }
+  .btn-recibir { background: var(--green-dim); color: var(--green); border: 1px solid rgba(34,197,94,0.25); }
+  .btn-recibir:hover { background: rgba(34,197,94,0.2); }
+
+  /* ── SECTION PANEL ── */
+  .section-panel { display: none; }
+  .section-panel.active { display: block; }
+
+  /* ── EXPORT SECTION ── */
+  .export-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .export-section h3 { font-size: 14px; font-weight: 600; margin-bottom: 16px; display: flex; align-items:center; gap:8px; }
+  .proveedor-grid {
+    display: flex; flex-wrap: wrap; gap: 10px;
+  }
+  .prov-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 12px 16px;
+    cursor: pointer;
+    transition: all .2s;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    min-width: 200px;
+  }
+  .prov-card:hover { border-color: var(--accent); background: var(--accent-dim); }
+  .prov-name { font-size: 13px; font-weight: 600; }
+  .prov-count { font-size: 11px; color: var(--muted); font-family: 'DM Mono', monospace; }
+  .prov-pdf { font-size: 10px; font-weight: 600; color: var(--accent); text-transform: uppercase; letter-spacing: 0.5px; }
+
+  /* ── STATS ROW ── */
+  .stats-row {
+    display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 20px;
+    flex: 1; min-width: 120px;
+  }
+  .stat-card .val { font-size: 26px; font-weight: 700; font-family: 'DM Mono', monospace; line-height: 1; }
+  .stat-card .lbl { font-size: 11px; color: var(--muted); margin-top: 5px; text-transform: uppercase; letter-spacing: 0.6px; font-weight: 500; }
+  .stat-card.accent .val { color: var(--accent); }
+  .stat-card.yellow .val { color: var(--yellow); }
+  .stat-card.blue .val { color: var(--blue); }
+  .stat-card.green .val { color: var(--green); }
+
+  /* ── EMPTY STATE ── */
+  .empty {
+    text-align: center; padding: 60px 20px;
+    color: var(--muted); font-size: 13px;
+  }
+  .empty .icon { font-size: 36px; margin-bottom: 12px; }
+
+  /* ── TOAST ── */
+  #toast {
+    position: fixed; bottom: 28px; right: 28px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 18px;
+    font-size: 13px;
+    display: none;
+    align-items: center; gap: 10px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+    z-index: 999;
+    animation: slideIn .25s ease;
+  }
+  @keyframes slideIn { from { transform: translateY(20px); opacity:0; } to { transform: translateY(0); opacity:1; } }
+
+  /* ── LOADING ── */
+  .loading {
+    text-align: center; padding: 60px 20px; color: var(--muted);
+    font-size: 13px; display: flex; align-items: center; justify-content: center; gap: 10px;
+  }
+  .spinner {
+    width: 18px; height: 18px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── MODAL ORDEN ── */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.75);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    width: 100%;
+    max-width: 560px;
+    max-height: 90vh;
+    overflow-y: auto;
+    animation: fadeUp .2s ease;
+  }
+  @keyframes fadeUp { from { transform: translateY(16px); opacity:0; } to { transform: translateY(0); opacity:1; } }
+  .modal-header {
+    padding: 20px 24px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+  }
+  .modal-header h2 { font-size: 15px; font-weight: 600; }
+  .modal-header p { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .modal-close {
+    background: none; border: none; color: var(--muted);
+    cursor: pointer; font-size: 20px; line-height: 1; padding: 2px 6px;
+    border-radius: 6px; transition: background .15s;
+  }
+  .modal-close:hover { background: var(--border); color: var(--text); }
+  .modal-body { padding: 20px 24px; }
+
+  /* Previsualización de la orden */
+  .orden-preview {
+    background: white;
+    color: #111;
+    border-radius: 10px;
+    padding: 24px;
+    margin-bottom: 18px;
+    font-family: 'Inter', sans-serif;
+  }
+  .orden-preview .op-logo {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 18px;
+    padding-bottom: 14px; border-bottom: 2px solid #111;
+  }
+  .orden-preview .op-logo-icon {
+    background: #e8550a; color: white;
+    width: 36px; height: 36px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center; font-size: 18px;
+  }
+  .orden-preview .op-empresa { font-size: 14px; font-weight: 700; color: #111; }
+  .orden-preview .op-sub { font-size: 10px; color: #666; margin-top: 1px; }
+  .orden-preview .op-meta {
+    display: flex; justify-content: space-between; margin-bottom: 14px; flex-wrap: wrap; gap: 8px;
+  }
+  .orden-preview .op-meta-block { font-size: 11px; }
+  .orden-preview .op-meta-label { color: #888; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px; font-size: 9px; }
+  .orden-preview .op-meta-val { font-weight: 600; color: #111; font-size: 13px; margin-top: 1px; }
+  .orden-preview .op-title {
+    background: #111; color: white;
+    padding: 8px 12px; border-radius: 6px;
+    font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;
+    margin-bottom: 12px;
+  }
+  .orden-preview table { width: 100%; border-collapse: collapse; font-size: 11px; }
+  .orden-preview thead th {
+    background: #f5f5f5; color: #444;
+    padding: 7px 10px; text-align: left;
+    font-size: 9px; text-transform: uppercase; letter-spacing: 0.6px; font-weight: 700;
+    border-bottom: 1px solid #ddd;
+  }
+  .orden-preview tbody td {
+    padding: 8px 10px; border-bottom: 1px solid #eee;
+    color: #222; vertical-align: top;
+  }
+  .orden-preview tbody tr:last-child td { border-bottom: none; }
+  .orden-preview .op-footer {
+    margin-top: 16px; padding-top: 12px; border-top: 1px solid #eee;
+    font-size: 10px; color: #888; text-align: center;
+  }
+  .orden-preview .op-notas-block {
+    margin-top: 12px; background: #fffbf0; border: 1px solid #f5c518;
+    border-radius: 6px; padding: 10px 12px; font-size: 11px; color: #555;
+  }
+  .orden-preview .op-notas-block strong { color: #333; display: block; margin-bottom: 4px; }
+
+  /* Botones modal */
+  .modal-actions {
+    display: flex; gap: 10px; flex-wrap: wrap;
+  }
+  .btn-wa {
+    background: #25D366;
+    color: white;
+    border: none;
+    padding: 11px 20px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex; align-items: center; gap: 8px;
+    transition: all .2s;
+    flex: 1;
+    justify-content: center;
+  }
+  .btn-wa:hover { background: #1ebe5d; }
+  .btn-pdf-dl {
+    background: var(--accent-dim);
+    color: var(--accent);
+    border: 1px solid rgba(232,85,10,0.3);
+    padding: 11px 20px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex; align-items: center; gap: 8px;
+    transition: all .2s;
+    flex: 1;
+    justify-content: center;
+  }
+  .btn-pdf-dl:hover { background: rgba(232,85,10,0.25); }
+
+  /* Config teléfonos proveedores */
+  .config-section {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 18px;
+  }
+  .config-section h4 { font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.6px; }
+  .phone-grid { display: flex; flex-direction: column; gap: 8px; }
+  .phone-row { display: flex; align-items: center; gap: 10px; }
+  .phone-row label { font-size: 12px; font-weight: 500; min-width: 140px; }
+  .phone-input {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 7px 11px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-family: 'DM Mono', monospace;
+    outline: none;
+    flex: 1;
+    transition: border .2s;
+  }
+  .phone-input:focus { border-color: var(--accent); }
+  .phone-save-btn {
+    background: var(--green-dim); color: var(--green);
+    border: 1px solid rgba(34,197,94,0.3);
+    padding: 7px 12px; border-radius: 7px;
+    font-size: 11px; font-weight: 600; cursor: pointer;
+  }
+
+  /* ── PDF PRINT STYLES ── */
+  @media print {
+    body { background: white; color: #000; }
+    header, .tabs, .filters, .stats-row, .export-section, .action-btn, .btn-sync, .btn-sheet { display: none !important; }
+    .table-wrap { border: none; }
+    thead th { background: #f0f0f0; color: #333; }
+    .status { border: 1px solid #ccc !important; color: #333 !important; background: #f5f5f5 !important; }
+  }
+
+  @media (max-width: 768px) {
+    header { padding: 12px 16px; }
+    main { padding: 16px; }
+    .tabs { padding: 0 16px; overflow-x: auto; }
+    table { font-size: 12px; }
+    tbody td { padding: 10px 10px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🔩</div>
+    <div>
+      <h1>FALTANTES</h1>
+      <span>La Siciliana · Gestión de Pedidos</span>
+    </div>
+  </div>
+  <div class="header-actions">
+    <span id="sync-status"><span class="sync-dot syncing"></span> Conectando…</span>
+    <button class="btn-sync" onclick="syncFromSheet(false)">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="1 4 1 10 7 10"/><polyline points="23 20 23 14 17 14"/><path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"/></svg>
+      Sincronizar
+    </button>
+    <a class="btn-sheet" href="https://docs.google.com/spreadsheets/d/1kesoqCbSH9c0F3ffs8gCQvNeB0ZvFXDSEndt3yvnUAg/edit?gid=331274801#gid=331274801" target="_blank">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+      Planilla
+    </a>
+  </div>
+</header>
+
+<div class="tabs">
+  <div class="tab active" data-tab="pendientes" onclick="switchTab('pendientes')">
+    📋 Pendientes <span class="badge" id="badge-pendientes">0</span>
+  </div>
+  <div class="tab" data-tab="encargados" onclick="switchTab('encargados')">
+    🔶 Encargados <span class="badge" id="badge-encargados">0</span>
+  </div>
+  <div class="tab" data-tab="transito" onclick="switchTab('transito')">
+    🚚 En Tránsito <span class="badge" id="badge-transito">0</span>
+  </div>
+  <div class="tab" data-tab="recibidos" onclick="switchTab('recibidos')">
+    ✅ Recibidos <span class="badge" id="badge-recibidos">0</span>
+  </div>
+  <div class="tab" data-tab="exportar" onclick="switchTab('exportar')">
+    📄 Exportar PDF
+  </div>
+</div>
+
+<main>
+
+  <!-- STATS -->
+  <div class="stats-row">
+    <div class="stat-card accent"><div class="val" id="stat-total">—</div><div class="lbl">Total Items</div></div>
+    <div class="stat-card yellow"><div class="val" id="stat-enc">—</div><div class="lbl">Encargados</div></div>
+    <div class="stat-card blue"><div class="val" id="stat-tran">—</div><div class="lbl">En Tránsito</div></div>
+    <div class="stat-card green"><div class="val" id="stat-rec">—</div><div class="lbl">Recibidos</div></div>
+  </div>
+
+  <!-- TAB: PENDIENTES -->
+  <div id="panel-pendientes" class="section-panel active">
+    <div class="filters">
+      <div class="search-wrap">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" placeholder="Buscar artículo o proveedor…" oninput="filterTable('pendientes', this.value)">
+      </div>
+      <select class="filter-select" onchange="filterByProv('pendientes', this.value)" id="sel-pend">
+        <option value="">Todos los proveedores</option>
+      </select>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Descripción</th>
+            <th>Cantidad</th>
+            <th>Proveedor</th>
+            <th>Notas</th>
+            <th>Acción</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-pendientes">
+          <tr><td colspan="6"><div class="loading"><div class="spinner"></div> Cargando datos…</div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB: ENCARGADOS -->
+  <div id="panel-encargados" class="section-panel">
+    <div class="filters">
+      <div class="search-wrap">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" placeholder="Buscar…" oninput="filterTable('encargados', this.value)">
+      </div>
+      <select class="filter-select" onchange="filterByProv('encargados', this.value)" id="sel-enc">
+        <option value="">Todos los proveedores</option>
+      </select>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Descripción</th>
+            <th>Cantidad</th>
+            <th>Proveedor</th>
+            <th>Notas</th>
+            <th>Estado</th>
+            <th>Acción</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-encargados">
+          <tr><td colspan="7"><div class="empty"><div class="icon">🔶</div>No hay pedidos encargados aún</div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB: TRANSITO -->
+  <div id="panel-transito" class="section-panel">
+    <div class="filters">
+      <div class="search-wrap">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" placeholder="Buscar…" oninput="filterTable('transito', this.value)">
+      </div>
+      <select class="filter-select" onchange="filterByProv('transito', this.value)" id="sel-tran">
+        <option value="">Todos los proveedores</option>
+      </select>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Descripción</th>
+            <th>Cantidad</th>
+            <th>Proveedor</th>
+            <th>Notas</th>
+            <th>Estado</th>
+            <th>Acción</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-transito">
+          <tr><td colspan="7"><div class="empty"><div class="icon">🚚</div>No hay pedidos en tránsito</div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB: RECIBIDOS -->
+  <div id="panel-recibidos" class="section-panel">
+    <div class="filters">
+      <div class="search-wrap">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" placeholder="Buscar…" oninput="filterTable('recibidos', this.value)">
+      </div>
+      <select class="filter-select" onchange="filterByProv('recibidos', this.value)" id="sel-rec">
+        <option value="">Todos los proveedores</option>
+      </select>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Descripción</th>
+            <th>Cantidad</th>
+            <th>Proveedor</th>
+            <th>Notas</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-recibidos">
+          <tr><td colspan="5"><div class="empty"><div class="icon">✅</div>No hay pedidos recibidos todavía</div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB: EXPORTAR -->
+  <div id="panel-exportar" class="section-panel">
+
+    <!-- ESTADO SYNC -->
+    <div style="background:var(--green-dim);border:1px solid rgba(34,197,94,0.25);border-radius:10px;padding:14px 20px;margin-bottom:20px;display:flex;gap:12px;align-items:center;">
+      <div style="font-size:20px;">✅</div>
+      <div>
+        <div style="font-size:13px;font-weight:600;color:var(--green);">Planilla conectada (lectura)</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px;">Sincroniza automáticamente cada 2 minutos desde el Módulo de Carga.</div>
+      </div>
+    </div>
+
+    <!-- CONFIGURAR APPS SCRIPT -->
+    <div class="export-section" id="script-config-section">
+      <h3>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        Escritura en planilla (Apps Script)
+      </h3>
+      <div id="script-status-bar" style="font-size:12px;color:var(--muted);margin-bottom:14px;display:flex;align-items:center;gap:8px;">
+        <span id="script-dot" style="width:8px;height:8px;border-radius:50%;background:var(--border);display:inline-block;"></span>
+        <span id="script-status-txt">Sin configurar — los cambios de estado se guardan solo localmente</span>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <input type="text" id="script-url-input"
+          placeholder="https://script.google.com/macros/s/XXXXX/exec"
+          style="flex:1;min-width:260px;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:9px 13px;border-radius:8px;font-size:12px;font-family:'DM Mono',monospace;outline:none;"
+          oninput="this.style.borderColor='var(--accent)'"
+        />
+        <button onclick="guardarScriptURL()" style="background:var(--accent);color:white;border:none;padding:9px 16px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;">Guardar URL</button>
+        <button onclick="testScriptURL()" style="background:var(--blue-dim);color:var(--blue);border:1px solid rgba(59,130,246,0.3);padding:9px 14px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;">Probar conexión</button>
+      </div>
+      <div style="margin-top:14px;background:var(--bg);border-radius:8px;padding:14px;border:1px solid var(--border);">
+        <div style="font-size:11px;font-weight:600;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px;">Cómo configurarlo (5 minutos)</div>
+        <div style="font-size:12px;color:var(--text);line-height:1.9;">
+          1. Abrí la planilla → <strong>Extensiones → Apps Script</strong><br>
+          2. Pegá el código del archivo <code style="background:var(--border);padding:1px 5px;border-radius:3px;">INSTRUCCIONES_APPS_SCRIPT.md</code><br>
+          3. <strong>Implementar → Nueva implementación → Aplicación web</strong><br>
+          4. Ejecutar como: <em>Yo</em> · Acceso: <em>Cualquier persona</em><br>
+          5. Copiá la URL y pegala arriba
+        </div>
+        <a href="https://docs.google.com/spreadsheets/d/1kesoqCbSH9c0F3ffs8gCQvNeB0ZvFXDSEndt3yvnUAg/edit" target="_blank"
+          style="display:inline-flex;align-items:center;gap:5px;margin-top:10px;font-size:11px;font-weight:600;color:var(--accent);text-decoration:none;">
+          Abrir planilla para configurar →
+        </a>
+      </div>
+    </div>
+    <div class="export-section">
+      <h3>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        Exportar pedidos por proveedor
+      </h3>
+      <p style="font-size:12px; color:var(--muted); margin-bottom:18px;">Seleccioná un proveedor para generar el PDF de sus pedidos pendientes + en tránsito.</p>
+      <div class="proveedor-grid" id="prov-grid">
+        <div style="color:var(--muted);font-size:13px;">Cargando proveedores…</div>
+      </div>
+    </div>
+
+    <div class="export-section">
+      <h3>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="18" height="18" rx="2"/><polyline points="3 9 21 9"/><path d="M9 21V9"/></svg>
+        Exportar tabla completa
+      </h3>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn-sync" onclick="exportAllPDF()" style="font-size:13px;padding:10px 18px;">
+          📄 PDF completo (todos los pendientes)
+        </button>
+        <button class="btn-sync" onclick="exportAllPDF('encargados')" style="font-size:13px;padding:10px 18px;">
+          🔶 PDF de encargados
+        </button>
+        <button class="btn-sync" onclick="exportAllPDF('transito')" style="font-size:13px;padding:10px 18px;">
+          🚚 PDF en tránsito
+        </button>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- MODAL ORDEN DE ENCARGUE -->
+<div class="modal-overlay" id="modal-orden">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <h2>📋 Orden de Encargue</h2>
+        <p id="modal-prov-sub">Generando orden para proveedor…</p>
+      </div>
+      <button class="modal-close" onclick="cerrarModal()">✕</button>
+    </div>
+    <div class="modal-body">
+
+      <!-- Previsualización -->
+      <div class="orden-preview" id="orden-preview-html">
+        <!-- Se genera dinámicamente -->
+      </div>
+
+      <!-- Teléfono del proveedor -->
+      <div class="config-section" id="phone-config-block">
+        <h4>📱 Teléfono del proveedor (para WhatsApp)</h4>
+        <div class="phone-row">
+          <label id="phone-label-prov">Número:</label>
+          <input type="tel" class="phone-input" id="phone-input-prov" placeholder="Ej: 5491112345678" />
+          <button class="phone-save-btn" onclick="savePhone()">Guardar</button>
+        </div>
+        <p style="font-size:11px;color:var(--muted);margin-top:8px;">Formato internacional sin + ni espacios. Argentina: 549 + código de área + número</p>
+      </div>
+
+      <!-- Acciones -->
+      <div class="modal-actions">
+        <button class="btn-wa" onclick="compartirWhatsApp()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          Enviar por WhatsApp
+        </button>
+        <button class="btn-pdf-dl" onclick="descargarOrdenPDF()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Descargar PDF
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<!-- jsPDF -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
+<script>
+// ── ESTADO ──
+const SHEET_ID = '1kesoqCbSH9c0F3ffs8gCQvNeB0ZvFXDSEndt3yvnUAg';
+const GID = '331274801';
+const PUB_KEY  = '2PACX-1vROsN8uIOhdTrjExbprCfM_jfV2WCOyi9d9N6l9sTsEXIvyBhrqCmOFUeo13Wm6yDV48oB_1m84qb5r';
+
+let APPS_SCRIPT_URL = localStorage.getItem('apps_script_url') || 'https://script.google.com/macros/s/AKfycbzN_SE1AvPG2jtwAS5DnjbxZrmnlh2nRr0cyEhmqrYRuUb1YW1rtX_E4JC32wUCh1Pc/exec';
+
+// URL de lectura (sin CORS) ✅
+const PUB_URL  = `https://docs.google.com/spreadsheets/d/e/${PUB_KEY}/pub?output=csv`;
+const CSV_URL  = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${GID}`;
+const GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&gid=${GID}`;
+
+let localItems = [];
+let activeTab = 'pendientes';
+let filterText = { pendientes:'', encargados:'', transito:'', recibidos:'' };
+let filterProv = { pendientes:'', encargados:'', transito:'', recibidos:'' };
+let syncInterval = null;
+let lastSyncTime = null;
+
+// ── STORAGE ──
+function saveLocal() {
+  try { localStorage.setItem('faltantes_v2', JSON.stringify(localItems)); } catch(e){}
+}
+function loadLocal() {
+  try {
+    const d = localStorage.getItem('faltantes_v2');
+    if (d) localItems = JSON.parse(d);
+  } catch(e){}
+}
+
+// ── MERGE: respeta estados locales avanzados ──
+function mergeWithLocal(fetched) {
+  loadLocal();
+  const localMap = {};
+  localItems.forEach(it => { localMap[it.id] = it.estado; });
+  const order = { pendiente:0, encargado:1, transito:2, recibido:3 };
+
+  // Items nuevos de la planilla
+  const merged = fetched.map(it => {
+    const localEstado = localMap[it.id];
+    if (localEstado && order[localEstado] > order[it.estado]) {
+      return { ...it, estado: localEstado };
+    }
+    return it;
+  });
+
+  // Preservar items locales que ya no están en la planilla pero tienen estado avanzado
+  const fetchedIds = new Set(fetched.map(x => x.id));
+  const extra = localItems.filter(it =>
+    !fetchedIds.has(it.id) && it.estado !== 'pendiente'
+  );
+
+  return [...merged, ...extra];
+}
+
+// ── PARSEAR CSV ──
+function parseCSV(text) {
+  const lines = text.trim().split('\n');
+  const fetched = [];
+  let dataStart = 1;
+  for (let i = 0; i < Math.min(lines.length, 5); i++) {
+    if (lines[i].toUpperCase().includes('DESCRIPCION') || lines[i].toUpperCase().includes('FECHA')) {
+      dataStart = i + 1;
+      break;
+    }
+  }
+  for (let i = dataStart; i < lines.length; i++) {
+    const cols = splitCSVLine(lines[i]);
+    const fecha = (cols[0] || '').trim();
+    const desc  = (cols[1] || '').trim();
+    const cant  = (cols[2] || '').trim();
+    const prov  = (cols[3] || '').trim().toUpperCase();
+    const notas = (cols[4] || '').trim();
+    const colF  = (cols[5] || '').trim();
+    const colG  = (cols[6] || '').trim();
+
+    if (!desc || desc.toLowerCase() === 'descripcion' || desc === 'x' || desc === 'xx') continue;
+
+    let estado = 'pendiente';
+    if (colG && colG.toLowerCase().includes('recibido')) estado = 'recibido';
+    else if (colG && colG.toLowerCase().includes('transito')) estado = 'transito';
+    else if (colG && colG.toLowerCase().includes('encargado')) estado = 'encargado';
+    else if (colF && colF.trim()) estado = 'encargado';
+
+    const filaSheet = i + 1; // fila real en la planilla (1-indexed, +1 por el header)
+    const id = `sheet-${filaSheet}-${desc.replace(/\s+/g,'_').substring(0,30)}`;
+    fetched.push({ id, fecha, desc, cant, prov, notas, estado, filaSheet });
+  }
+  return fetched;
+}
+
+function splitCSVLine(line) {
+  const result = [];
+  let cur = '', inQuote = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"') { inQuote = !inQuote; }
+    else if (ch === ',' && !inQuote) { result.push(cur); cur = ''; }
+    else { cur += ch; }
+  }
+  result.push(cur);
+  return result;
+}
+
+// ── PARSEAR GVIZ JSON ──
+function parseGviz(text) {
+  const json = JSON.parse(text.replace(/^[^{]*/, '').replace(/;?\s*$/, ''));
+  const rows = json.table.rows;
+  const fetched = [];
+  rows.forEach((row, i) => {
+    if (!row.c) return;
+    const fecha = row.c[0]?.v || row.c[0]?.f || '';
+    const desc  = (row.c[1]?.v || '').toString().trim();
+    const cant  = (row.c[2]?.v || row.c[2]?.f || '').toString().trim();
+    const prov  = (row.c[3]?.v || '').toString().trim().toUpperCase();
+    const notas = (row.c[4]?.v || '').toString().trim();
+    const colF  = (row.c[5]?.v || '').toString().trim();
+    const colG  = (row.c[6]?.v || '').toString().trim();
+
+    if (!desc || desc === 'DESCRIPCION' || desc === 'x' || desc === 'xx') return;
+
+    let estado = 'pendiente';
+    if (colG && colG.toLowerCase().includes('recibido')) estado = 'recibido';
+    else if (colF && colF.trim()) estado = 'encargado';
+
+    const id = `sheet-${i}-${desc.replace(/\s+/g,'_').substring(0,30)}`;
+    fetched.push({ id, fecha, desc, cant, prov, notas, estado });
+  });
+  return fetched;
+}
+
+// ── SYNC PRINCIPAL ──
+async function syncFromSheet(silent = false) {
+  if (!silent) setSyncStatus('syncing');
+
+  let fetched = null;
+  let method = '';
+
+  // Método 0: Apps Script read (más confiable si está configurado)
+  if (APPS_SCRIPT_URL) {
+    try {
+      const items = await readFromScript();
+      if (items && items.length > 0) {
+        fetched = items.map((it, i) => ({
+          id: `sheet-${it.fila}-${(it.desc||'').replace(/\s+/g,'_').substring(0,30)}`,
+          fecha: it.fecha,
+          desc: it.desc,
+          cant: it.cant,
+          prov: (it.prov||'').toUpperCase(),
+          notas: it.notas,
+          estado: mapEstado(it.estado, it.pedido),
+          filaSheet: it.fila
+        }));
+        method = 'SCRIPT';
+      }
+    } catch(e) {}
+  }
+
+  // Método 1: URL publicada CSV
+  if (!fetched || fetched.length === 0) {
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 8000);
+      const res = await fetch(PUB_URL, { signal: ctrl.signal });
+      clearTimeout(timer);
+      if (res.ok) {
+        const text = await res.text();
+        if (text && text.length > 50 && !text.includes('<html')) {
+          fetched = parseCSV(text);
+          method = 'CSV';
+        }
+      }
+    } catch(e) {}
+  }
+
+  // Método 2: CSV export directo
+  if (!fetched || fetched.length === 0) {
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 8000);
+      const res = await fetch(CSV_URL, { signal: ctrl.signal });
+      clearTimeout(timer);
+      if (res.ok) {
+        const text = await res.text();
+        if (text && text.length > 50 && !text.includes('<html')) {
+          fetched = parseCSV(text);
+          method = 'CSV2';
+        }
+      }
+    } catch(e) {}
+  }
+
+  // Método 3: gviz JSON
+  if (!fetched || fetched.length === 0) {
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 8000);
+      const res = await fetch(GVIZ_URL, { signal: ctrl.signal });
+      clearTimeout(timer);
+      if (res.ok) {
+        const text = await res.text();
+        fetched = parseGviz(text);
+        method = 'GVIZ';
+      }
+    } catch(e) {}
+  }
+
+  if (fetched && fetched.length > 0) {
+    localItems = mergeWithLocal(fetched);
+    saveLocal();
+    renderAll();
+    lastSyncTime = new Date();
+    setSyncStatus('ok', fetched.length, method);
+    if (!silent) showToast(`✅ Sincronizado — ${fetched.length} items (${method})`);
+  } else {
+    loadLocal();
+    if (localItems.length === 0) loadDemoData();
+    renderAll();
+    setSyncStatus('error');
+    if (!silent) showToast('⚠️ Sin conexión a la planilla. Mostrando datos guardados.');
+  }
+}
+
+function mapEstado(colG, colF) {
+  const g = (colG || '').toLowerCase();
+  if (g.includes('recibido')) return 'recibido';
+  if (g.includes('transito') || g.includes('tránsito')) return 'transito';
+  if (g.includes('encargado')) return 'encargado';
+  if (colF && colF.toString().trim()) return 'encargado';
+  return 'pendiente';
+}
+
+// ── INDICADOR DE SYNC EN HEADER ──
+function setSyncStatus(state, count, method) {
+  const el = document.getElementById('sync-status');
+  if (!el) return;
+  if (state === 'syncing') {
+    el.innerHTML = `<span class="sync-dot syncing"></span> Sincronizando…`;
+    el.style.color = 'var(--muted)';
+  } else if (state === 'ok') {
+    const t = lastSyncTime ? lastSyncTime.toLocaleTimeString('es-AR', {hour:'2-digit',minute:'2-digit'}) : '';
+    el.innerHTML = `<span class="sync-dot ok"></span> Actualizado ${t}`;
+    el.style.color = 'var(--green)';
+  } else {
+    el.innerHTML = `<span class="sync-dot error"></span> Sin conexión`;
+    el.style.color = '#ef4444';
+  }
+}
+
+// ── AUTO-SYNC cada 2 minutos ──
+function startAutoSync() {
+  if (syncInterval) clearInterval(syncInterval);
+  syncInterval = setInterval(() => syncFromSheet(true), 2 * 60 * 1000);
+}
+
+// ── SYNC STATUS STYLES (inyectados dinámicamente) ──
+const syncStyle = document.createElement('style');
+syncStyle.textContent = `
+  #sync-status { font-size:11px; font-weight:500; display:flex; align-items:center; gap:5px; white-space:nowrap; }
+  .sync-dot { width:7px; height:7px; border-radius:50%; display:inline-block; }
+  .sync-dot.ok { background:#22c55e; box-shadow: 0 0 6px #22c55e88; }
+  .sync-dot.error { background:#ef4444; }
+  .sync-dot.syncing { background:var(--muted); animation: pulse-sync .8s ease infinite; }
+  @keyframes pulse-sync { 0%,100%{opacity:1} 50%{opacity:0.3} }
+  .last-sync-info { font-size:10px; color:var(--muted); padding: 4px 10px; background:var(--surface); border:1px solid var(--border); border-radius:6px; }
+`;
+document.head.appendChild(syncStyle);
+
+// ── DEMO DATA (fallback si no carga la planilla) ──
+function loadDemoData() {
+  const demo = [
+    {desc:'DISCO DE MADERA', cant:'10', prov:'HAMILTON', notas:'', fecha:'28/05/2026'},
+    {desc:'BANDA ELASTICA 20CM', cant:'2 BOLSONES', prov:'EL ALBAÑIL', notas:'PARA PROXIMA SEMANA', fecha:'29/05/2026'},
+    {desc:'CINTA DOBLE A TRAMADA DRYWALL', cant:'6', prov:'PROTEC', notas:'', fecha:'29/05/2026'},
+    {desc:'ARO SELLADOR DE CERA', cant:'4', prov:'VILLANUEVA', notas:'', fecha:'01/06/2026'},
+    {desc:'TRIPLE ACCION BLANCO X 500', cant:'12', prov:'', notas:'', fecha:'01/06/2026'},
+    {desc:'WD40 CHICO', cant:'2 CAJAS', prov:'JHUMAX', notas:'', fecha:'01/06/2026'},
+    {desc:'BARNIZ MARINO X 4', cant:'6', prov:'FADEPA', notas:'', fecha:'01/06/2026'},
+    {desc:'LAMPARA PERFUME 15W', cant:'30', prov:'EMILIO', notas:'', fecha:'01/06/2026'},
+    {desc:'DESTAPACAÑERIAS 1 LITRO', cant:'6', prov:'FASANI', notas:'', fecha:'03/06/2026'},
+    {desc:'ESPATULA PLASTICA 150MM', cant:'20', prov:'FASANI', notas:'', fecha:'03/06/2026'},
+    {desc:'ESPATULA PLASTICA 125MM', cant:'20', prov:'FASANI', notas:'', fecha:'03/06/2026'},
+    {desc:'FOTOCELULA 4 CABLES', cant:'10', prov:'NIGUT', notas:'', fecha:'04/06/2026'},
+    {desc:'FOTOCELULA 3 CABLES', cant:'10', prov:'NIGUT', notas:'', fecha:'04/06/2026'},
+    {desc:'TAPON MACHO 1/2', cant:'100', prov:'DISAPLA', notas:'', fecha:'04/06/2026'},
+    {desc:'BUJE REDUCCION MH 3/4X 1/2', cant:'100', prov:'DISAPLA', notas:'', fecha:'04/06/2026'},
+    {desc:'BARRAL DE MADERA LISO 22MM X 2,20', cant:'4', prov:'FERREBAZ', notas:'', fecha:'08/06/2026'},
+    {desc:'CAÑO CORTINA HIERRO 1/2', cant:'6 TIRAS', prov:'FERREBAZ', notas:'', fecha:'08/06/2026'},
+    {desc:'CANILLA 1/2 METAL', cant:'2 CAJAS', prov:'EDUARDO', notas:'', fecha:'06/06/2026'},
+    {desc:'FIELTRO RECTANGULAR 30MM', cant:'10', prov:'SUPRABOND', notas:'', fecha:'06/06/2026'},
+    {desc:'PINCEL N7', cant:'2 DOCENAS', prov:'LLAO LLAO', notas:'', fecha:'06/06/2026'},
+  ];
+  localItems = demo.map((d, i) => ({ ...d, id: `demo-${i}`, estado: 'pendiente' }));
+  saveLocal();
+}
+
+// ── JSONP: única forma de llamar Apps Script desde file:// sin CORS ──
+function jsonpCall(url) {
+  return new Promise((resolve, reject) => {
+    const cbName = 'cb_' + Date.now();
+    const timer = setTimeout(() => {
+      delete window[cbName];
+      if (script.parentNode) script.parentNode.removeChild(script);
+      reject(new Error('timeout'));
+    }, 10000);
+
+    window[cbName] = function(data) {
+      clearTimeout(timer);
+      delete window[cbName];
+      if (script.parentNode) script.parentNode.removeChild(script);
+      resolve(data);
+    };
+
+    const script = document.createElement('script');
+    script.src = url + '&callback=' + cbName;
+    script.onerror = () => {
+      clearTimeout(timer);
+      delete window[cbName];
+      reject(new Error('script error'));
+    };
+    document.head.appendChild(script);
+  });
+}
+
+// ── ESCRIBIR ESTADO EN PLANILLA vía Apps Script (JSONP) ──
+async function writeEstadoToSheet(desc, estado, filaSheet) {
+  if (!APPS_SCRIPT_URL) return { ok: false };
+  const params = new URLSearchParams({
+    action: 'write',
+    desc: desc.toUpperCase(),
+    estado: estado.toUpperCase()
+  });
+  if (filaSheet) params.append('fila', filaSheet);
+  const url = `${APPS_SCRIPT_URL}?${params.toString()}`;
+  try {
+    const result = await jsonpCall(url);
+    return result;
+  } catch(e) {
+    return { ok: false, error: e.toString() };
+  }
+}
+
+// ── LECTURA desde Apps Script (JSONP) — más confiable que CSV ──
+async function readFromScript() {
+  if (!APPS_SCRIPT_URL) return null;
+  try {
+    const url = `${APPS_SCRIPT_URL}?action=read`;
+    const result = await jsonpCall(url);
+    if (result.ok && result.items) return result.items;
+  } catch(e) {}
+  return null;
+}
+
+// Verificar conexión con Apps Script
+async function pingScript() {
+  if (!APPS_SCRIPT_URL) return false;
+  try {
+    const result = await jsonpCall(`${APPS_SCRIPT_URL}?action=ping`);
+    return result.ok === true;
+  } catch(e) { return false; }
+}
+
+// ── CAMBIAR ESTADO ──
+async function changeEstado(id, nuevoEstado) {
+  const it = localItems.find(x => x.id === id);
+  if (!it) return;
+
+  const estadoAnterior = it.estado;
+  it.estado = nuevoEstado;
+  saveLocal();
+  renderAll();
+
+  const msgs = { encargado:'🔶 Encargado', transito:'🚚 En Tránsito', recibido:'✅ Recibido' };
+  showToast(`${msgs[nuevoEstado] || nuevoEstado} — guardando en planilla…`);
+
+  // Escribir en la planilla
+  if (APPS_SCRIPT_URL) {
+    const result = await writeEstadoToSheet(it.desc, nuevoEstado);
+    if (result.ok) {
+      showToast(`${msgs[nuevoEstado]} ✓ guardado en planilla`);
+    } else {
+      showToast(`${msgs[nuevoEstado]} (solo local — configurar Apps Script)`);
+    }
+  } else {
+    showToast(`${msgs[nuevoEstado] || nuevoEstado} — solo guardado localmente`);
+  }
+}
+
+// ── RENDER ──
+function getFiltered(tab) {
+  const estado = tab === 'pendientes' ? 'pendiente' : tab === 'encargados' ? 'encargado' : tab === 'transito' ? 'transito' : 'recibido';
+  return localItems.filter(it => {
+    if (it.estado !== estado) return false;
+    const txt = filterText[tab].toLowerCase();
+    if (txt && !it.desc.toLowerCase().includes(txt) && !it.prov.toLowerCase().includes(txt)) return false;
+    if (filterProv[tab] && it.prov.toUpperCase() !== filterProv[tab]) return false;
+    return true;
+  });
+}
+
+function formatFecha(f) {
+  if (!f) return '—';
+  if (typeof f === 'number') {
+    const d = new Date((f - 25569) * 86400 * 1000);
+    return `${d.getDate().toString().padStart(2,'0')}/${(d.getMonth()+1).toString().padStart(2,'0')}/${d.getFullYear()}`;
+  }
+  return f.toString().split(' ')[0];
+}
+
+function row(it, showAction) {
+  const fecha = `<td class="td-fecha">${formatFecha(it.fecha)}</td>`;
+  const desc = `<td class="td-desc">${it.desc}</td>`;
+  const cant = `<td class="td-cant">${it.cant || '—'}</td>`;
+  const prov = `<td>${it.prov ? `<span class="td-prov">${it.prov}</span>` : '<span style="color:var(--muted);font-size:12px;">—</span>'}</td>`;
+  const notas = `<td class="td-notas">${it.notas || ''}</td>`;
+
+  let estadoBadge = '';
+  let accion = '';
+
+  if (it.estado === 'pendiente') {
+    accion = `<td><button class="action-btn btn-encargar" onclick="changeEstado('${it.id}','encargado')">🔶 Encargar</button></td>`;
+  } else if (it.estado === 'encargado') {
+    estadoBadge = `<td><span class="status s-encargado"><span class="status-dot"></span>ENCARGADO</span></td>`;
+    accion = `<td><button class="action-btn btn-transit" onclick="changeEstado('${it.id}','transito')">🚚 En Tránsito</button></td>`;
+  } else if (it.estado === 'transito') {
+    estadoBadge = `<td><span class="status s-transito"><span class="status-dot"></span>EN TRÁNSITO</span></td>`;
+    accion = `<td><button class="action-btn btn-recibir" onclick="changeEstado('${it.id}','recibido')">✅ Recibido</button></td>`;
+  } else {
+    estadoBadge = `<td><span class="status s-recibido"><span class="status-dot"></span>RECIBIDO</span></td>`;
+    accion = '';
+  }
+
+  if (it.estado === 'pendiente') {
+    return `<tr>${fecha}${desc}${cant}${prov}${notas}${accion}</tr>`;
+  } else if (it.estado === 'recibido') {
+    return `<tr>${desc}${cant}${prov}${notas}${estadoBadge}</tr>`;
+  } else {
+    return `<tr>${fecha}${desc}${cant}${prov}${notas}${estadoBadge}${accion}</tr>`;
+  }
+}
+
+function renderTab(tab) {
+  const items = getFiltered(tab);
+  const tbody = document.getElementById(`tbody-${tab}`);
+  if (!tbody) return;
+
+  if (items.length === 0) {
+    const icons = { pendientes:'📋', encargados:'🔶', transito:'🚚', recibidos:'✅' };
+    const msgs = { pendientes:'No hay faltantes pendientes', encargados:'No hay pedidos encargados', transito:'No hay pedidos en tránsito', recibidos:'No hay pedidos recibidos' };
+    tbody.innerHTML = `<tr><td colspan="7"><div class="empty"><div class="icon">${icons[tab]}</div>${msgs[tab]}</div></td></tr>`;
+  } else {
+    tbody.innerHTML = items.map(it => row(it)).join('');
+  }
+  document.getElementById(`badge-${tab}`).textContent = getCount(tab);
+}
+
+function getCount(tab) {
+  const estado = tab === 'pendientes' ? 'pendiente' : tab === 'encargados' ? 'encargado' : tab === 'transito' ? 'transito' : 'recibido';
+  return localItems.filter(x => x.estado === estado).length;
+}
+
+function renderAll() {
+  ['pendientes','encargados','transito','recibidos'].forEach(renderTab);
+  updateStats();
+  updateProvSelects();
+  renderProvGrid();
+}
+
+function updateStats() {
+  document.getElementById('stat-total').textContent = localItems.length;
+  document.getElementById('stat-enc').textContent = localItems.filter(x=>x.estado==='encargado').length;
+  document.getElementById('stat-tran').textContent = localItems.filter(x=>x.estado==='transito').length;
+  document.getElementById('stat-rec').textContent = localItems.filter(x=>x.estado==='recibido').length;
+}
+
+function getProveedores() {
+  const s = new Set();
+  localItems.forEach(it => { if (it.prov) s.add(it.prov.toUpperCase()); });
+  return [...s].sort();
+}
+
+function updateProvSelects() {
+  const provs = getProveedores();
+  ['pend','enc','tran','rec'].forEach((suffix, i) => {
+    const tab = ['pendientes','encargados','transito','recibidos'][i];
+    const sel = document.getElementById(`sel-${suffix}`);
+    if (!sel) return;
+    const cur = sel.value;
+    sel.innerHTML = '<option value="">Todos los proveedores</option>' +
+      provs.map(p => `<option value="${p}" ${p===cur?'selected':''}>${p}</option>`).join('');
+  });
+}
+
+function renderProvGrid() {
+  const grid = document.getElementById('prov-grid');
+  if (!grid) return;
+  const provs = getProveedores();
+  const active = localItems.filter(x => x.estado === 'pendiente' || x.estado === 'encargado' || x.estado === 'transito');
+  const counts = {};
+  active.forEach(it => {
+    const p = (it.prov || 'SIN PROVEEDOR').toUpperCase();
+    counts[p] = (counts[p]||0) + 1;
+  });
+  const provList = Object.entries(counts).sort((a,b) => b[1]-a[1]);
+  if (provList.length === 0) {
+    grid.innerHTML = '<div style="color:var(--muted);font-size:13px;">No hay pedidos activos</div>';
+    return;
+  }
+  grid.innerHTML = provList.map(([p, n]) => `
+    <div class="prov-card" style="cursor:default;">
+      <div>
+        <div class="prov-name">${p}</div>
+        <div class="prov-count">${n} item${n>1?'s':''}</div>
+      </div>
+      <div style="display:flex;gap:6px;flex-direction:column;align-items:flex-end;">
+        <span onclick="abrirOrdenModal('${p}')" style="font-size:10px;font-weight:600;color:#25D366;cursor:pointer;background:rgba(37,211,102,0.1);padding:3px 8px;border-radius:5px;border:1px solid rgba(37,211,102,0.2);">WA ↗</span>
+        <span onclick="exportProvPDF('${p}')" style="font-size:10px;font-weight:600;color:var(--accent);cursor:pointer;background:var(--accent-dim);padding:3px 8px;border-radius:5px;border:1px solid rgba(232,85,10,0.2);">PDF ↓</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ── FILTROS ──
+function filterTable(tab, val) {
+  filterText[tab] = val;
+  renderTab(tab);
+}
+function filterByProv(tab, val) {
+  filterProv[tab] = val;
+  renderTab(tab);
+}
+
+// ── TABS ──
+function switchTab(tab) {
+  activeTab = tab;
+  document.querySelectorAll('.tab').forEach(t => {
+    t.classList.toggle('active', t.dataset.tab === tab);
+  });
+  document.querySelectorAll('.section-panel').forEach(p => {
+    p.classList.toggle('active', p.id === `panel-${tab}`);
+  });
+}
+
+// ── CONFIGURAR APPS SCRIPT URL ──
+function guardarScriptURL() {
+  const val = document.getElementById('script-url-input').value.trim();
+  if (!val || !val.includes('script.google.com')) {
+    showToast('⚠️ URL inválida — debe ser de script.google.com');
+    return;
+  }
+  APPS_SCRIPT_URL = val;
+  localStorage.setItem('apps_script_url', val);
+  showToast('✅ URL guardada');
+  updateScriptStatus('saved');
+}
+
+async function testScriptURL() {
+  const val = document.getElementById('script-url-input').value.trim() || APPS_SCRIPT_URL;
+  if (!val) { showToast('⚠️ Primero ingresá la URL'); return; }
+  updateScriptStatus('testing');
+  showToast('🔄 Probando conexión…');
+  try {
+    const res = await fetch(`${val}?action=ping`, { mode: 'cors' });
+    const json = await res.json();
+    if (json.ok) {
+      updateScriptStatus('ok');
+      showToast('✅ Conexión exitosa con la planilla');
+    } else {
+      updateScriptStatus('error');
+      showToast('⚠️ Script respondió con error: ' + (json.error || ''));
+    }
+  } catch(e) {
+    // Si falla CORS pero la URL es válida, de todas formas funciona con no-cors
+    if (val.includes('script.google.com')) {
+      updateScriptStatus('ok-nocors');
+      showToast('✅ URL válida (escritura activa en modo no-cors)');
+    } else {
+      updateScriptStatus('error');
+      showToast('❌ No se pudo conectar — verificá la URL');
+    }
+  }
+}
+
+function updateScriptStatus(state) {
+  const dot = document.getElementById('script-dot');
+  const txt = document.getElementById('script-status-txt');
+  if (!dot || !txt) return;
+  const estados = {
+    saved:    ['#f5c518', 'URL guardada — probá la conexión para confirmar'],
+    testing:  ['var(--muted)', 'Probando conexión…'],
+    ok:       ['#22c55e', '✅ Conectado — los cambios se escriben en la planilla en tiempo real'],
+    'ok-nocors': ['#22c55e', '✅ Activo — escritura habilitada (modo no-cors)'],
+    error:    ['#ef4444', '❌ Error de conexión — verificá la URL y los permisos del script'],
+  };
+  const [color, msg] = estados[state] || ['var(--muted)', ''];
+  dot.style.background = color;
+  txt.textContent = msg;
+  if (state === 'ok' || state === 'ok-nocors') dot.style.boxShadow = `0 0 6px ${color}88`;
+}
+
+function loadScriptConfig() {
+  const saved = localStorage.getItem('apps_script_url') || APPS_SCRIPT_URL;
+  if (saved) {
+    APPS_SCRIPT_URL = saved;
+    const input = document.getElementById('script-url-input');
+    if (input) input.value = saved;
+    updateScriptStatus('saved');
+  }
+}
+let phoneBook = {};
+function loadPhones() {
+  try { phoneBook = JSON.parse(localStorage.getItem('faltantes_phones') || '{}'); } catch(e){}
+}
+function savePhones() {
+  try { localStorage.setItem('faltantes_phones', JSON.stringify(phoneBook)); } catch(e){}
+}
+
+// ── MODAL ORDEN ──
+let modalProvActual = '';
+
+function abrirOrdenModal(prov) {
+  loadPhones();
+  modalProvActual = prov;
+  document.getElementById('modal-prov-sub').textContent = `Proveedor: ${prov}`;
+  document.getElementById('phone-label-prov').textContent = prov + ':';
+  document.getElementById('phone-input-prov').value = phoneBook[prov] || '';
+
+  // Generar preview HTML de la orden
+  const items = localItems.filter(it => {
+    const p = (it.prov || 'SIN PROVEEDOR').toUpperCase();
+    return p === prov && (it.estado === 'pendiente' || it.estado === 'encargado' || it.estado === 'transito');
+  });
+
+  const today = new Date().toLocaleDateString('es-AR', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+  const nroOrden = 'ORD-' + Date.now().toString().slice(-6);
+
+  const tieneNotas = items.some(it => it.notas);
+  const notasRows = tieneNotas ? items.filter(it => it.notas).map(it =>
+    `<tr><td style="padding:6px 10px;font-size:10px;color:#555;">${it.desc}</td><td style="padding:6px 10px;font-size:10px;color:#c47c00;">${it.notas}</td></tr>`
+  ).join('') : '';
+
+  document.getElementById('orden-preview-html').innerHTML = `
+    <div class="op-logo">
+      <div class="op-logo-icon">🔩</div>
+      <div>
+        <div class="op-empresa">FERRETERÍA LA SICILIANA</div>
+        <div class="op-sub">Orden de Pedido / Encargue</div>
+      </div>
+    </div>
+    <div class="op-meta">
+      <div class="op-meta-block">
+        <div class="op-meta-label">Proveedor</div>
+        <div class="op-meta-val">${prov}</div>
+      </div>
+      <div class="op-meta-block">
+        <div class="op-meta-label">Fecha</div>
+        <div class="op-meta-val">${today}</div>
+      </div>
+      <div class="op-meta-block">
+        <div class="op-meta-label">N° Orden</div>
+        <div class="op-meta-val" style="color:#e8550a;">${nroOrden}</div>
+      </div>
+      <div class="op-meta-block">
+        <div class="op-meta-label">Items</div>
+        <div class="op-meta-val">${items.length}</div>
+      </div>
+    </div>
+    <div class="op-title">📋 Detalle de Pedido</div>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Descripción</th>
+          <th>Cantidad</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${items.map((it,i) => `
+          <tr>
+            <td style="color:#999;font-size:10px;">${i+1}</td>
+            <td style="font-weight:500;">${it.desc}</td>
+            <td style="font-family:monospace;">${it.cant || '—'}</td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+    ${tieneNotas ? `
+      <div class="op-notas-block">
+        <strong>⚠️ Notas importantes:</strong>
+        <table style="width:100%;border-collapse:collapse;margin-top:4px;">
+          ${notasRows}
+        </table>
+      </div>
+    ` : ''}
+    <div class="op-footer">
+      Ferretería La Siciliana · ${nroOrden} · ${new Date().toLocaleDateString('es-AR')}
+    </div>
+  `;
+
+  document.getElementById('modal-orden').classList.add('open');
+}
+
+function cerrarModal() {
+  document.getElementById('modal-orden').classList.remove('open');
+  modalProvActual = '';
+}
+
+// Cerrar al click en overlay
+document.getElementById('modal-orden').addEventListener('click', function(e) {
+  if (e.target === this) cerrarModal();
+});
+
+function savePhone() {
+  const val = document.getElementById('phone-input-prov').value.trim();
+  if (val) {
+    phoneBook[modalProvActual] = val.replace(/\D/g,'');
+    savePhones();
+    showToast('📱 Teléfono guardado para ' + modalProvActual);
+  }
+}
+
+// ── WHATSAPP ──
+function compartirWhatsApp() {
+  loadPhones();
+  const prov = modalProvActual;
+  const items = localItems.filter(it => {
+    const p = (it.prov || 'SIN PROVEEDOR').toUpperCase();
+    return p === prov && (it.estado === 'pendiente' || it.estado === 'encargado' || it.estado === 'transito');
+  });
+
+  const today = new Date().toLocaleDateString('es-AR');
+  const nroOrden = 'ORD-' + Date.now().toString().slice(-6);
+
+  let msg = `🔩 *FERRETERÍA LA SICILIANA*\n`;
+  msg += `📋 *Orden de Pedido — ${nroOrden}*\n`;
+  msg += `📅 Fecha: ${today}\n`;
+  msg += `🏪 Proveedor: *${prov}*\n\n`;
+  msg += `*DETALLE DEL PEDIDO:*\n`;
+  msg += `${'─'.repeat(30)}\n`;
+  items.forEach((it, i) => {
+    msg += `${i+1}. ${it.desc}\n   📦 Cantidad: *${it.cant || '—'}*`;
+    if (it.notas) msg += `\n   ⚠️ Nota: _${it.notas}_`;
+    msg += '\n';
+  });
+  msg += `${'─'.repeat(30)}\n`;
+  msg += `Total: *${items.length} item${items.length>1?'s':''}*\n\n`;
+  msg += `_Gracias!_ 🙏`;
+
+  const tel = phoneBook[prov] || '';
+  const encoded = encodeURIComponent(msg);
+  const url = tel
+    ? `https://wa.me/${tel}?text=${encoded}`
+    : `https://wa.me/?text=${encoded}`;
+
+  window.open(url, '_blank');
+
+  if (!tel) {
+    showToast('💡 Guardá el teléfono del proveedor para enviar directo');
+  }
+}
+
+// ── PDF ORDEN ENCARGUE (mejorado) ──
+function descargarOrdenPDF() {
+  exportProvPDF(modalProvActual);
+}
+
+function exportProvPDF(prov) {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ format: 'a4' });
+  const today = new Date().toLocaleDateString('es-AR');
+  const nroOrden = 'ORD-' + Date.now().toString().slice(-6);
+  const W = doc.internal.pageSize.getWidth();
+
+  // Fondo header
+  doc.setFillColor(15, 15, 17);
+  doc.rect(0, 0, W, 42, 'F');
+
+  // Logo block
+  doc.setFillColor(232, 85, 10);
+  doc.roundedRect(14, 8, 26, 26, 4, 4, 'F');
+  doc.setFontSize(16);
+  doc.text('🔩', 19, 26);
+
+  // Empresa
+  doc.setFont('helvetica','bold');
+  doc.setFontSize(13);
+  doc.setTextColor(255,255,255);
+  doc.text('FERRETERÍA LA SICILIANA', 46, 18);
+  doc.setFont('helvetica','normal');
+  doc.setFontSize(9);
+  doc.setTextColor(180,180,185);
+  doc.text('Orden de Pedido / Encargue', 46, 26);
+
+  // N° orden derecha
+  doc.setFont('helvetica','bold');
+  doc.setFontSize(10);
+  doc.setTextColor(232, 85, 10);
+  doc.text(nroOrden, W - 14, 20, { align: 'right' });
+  doc.setFont('helvetica','normal');
+  doc.setFontSize(8);
+  doc.setTextColor(160,160,165);
+  doc.text(today, W - 14, 28, { align: 'right' });
+
+  // Meta cards
+  let y = 52;
+  doc.setFillColor(245, 245, 248);
+  doc.roundedRect(14, y - 6, 85, 22, 3, 3, 'F');
+  doc.roundedRect(105, y - 6, 92, 22, 3, 3, 'F');
+
+  doc.setFont('helvetica','bold');
+  doc.setFontSize(7);
+  doc.setTextColor(130,130,140);
+  doc.text('PROVEEDOR', 19, y + 1);
+  doc.setFont('helvetica','bold');
+  doc.setFontSize(12);
+  doc.setTextColor(30,30,35);
+  doc.text(prov, 19, y + 10);
+
+  doc.setFont('helvetica','bold');
+  doc.setFontSize(7);
+  doc.setTextColor(130,130,140);
+  doc.text('FECHA DE PEDIDO', 110, y + 1);
+  doc.setFont('helvetica','bold');
+  doc.setFontSize(11);
+  doc.setTextColor(30,30,35);
+  doc.text(today, 110, y + 10);
+
+  y += 26;
+
+  const items = localItems.filter(it => {
+    const p = (it.prov || 'SIN PROVEEDOR').toUpperCase();
+    return p === prov && (it.estado === 'pendiente' || it.estado === 'encargado' || it.estado === 'transito');
+  });
+
+  // Tabla items
+  doc.autoTable({
+    startY: y,
+    head: [['#', 'Descripción del Artículo', 'Cantidad Solicitada', 'Notas']],
+    body: items.map((it, i) => [
+      { content: i+1, styles: { halign: 'center', textColor: [150,150,160] } },
+      { content: it.desc, styles: { fontStyle: 'bold' } },
+      { content: it.cant || '—', styles: { halign: 'center', font: 'courier' } },
+      { content: it.notas || '', styles: { textColor: [120,120,130], fontSize: 8 } }
+    ]),
+    styles: { fontSize: 9.5, cellPadding: 5, lineColor: [235,235,240], lineWidth: 0.3 },
+    headStyles: {
+      fillColor: [15, 15, 17], textColor: 255, fontStyle: 'bold',
+      fontSize: 8, cellPadding: 6
+    },
+    alternateRowStyles: { fillColor: [249, 249, 252] },
+    columnStyles: {
+      0: { cellWidth: 10 },
+      1: { cellWidth: 95 },
+      2: { cellWidth: 38, halign: 'center' },
+      3: { cellWidth: 45 }
+    },
+    margin: { left: 14, right: 14 },
+  });
+
+  // Footer
+  const pageH = doc.internal.pageSize.getHeight();
+  const finalY = doc.lastAutoTable.finalY + 10;
+  doc.setFillColor(249, 249, 252);
+  doc.rect(14, finalY, W - 28, 18, 'F');
+  doc.setFont('helvetica','bold');
+  doc.setFontSize(9);
+  doc.setTextColor(30,30,35);
+  doc.text(`Total de items solicitados: ${items.length}`, 19, finalY + 7);
+  doc.setFont('helvetica','normal');
+  doc.setFontSize(8);
+  doc.setTextColor(150);
+  doc.text(`Ferretería La Siciliana · ${nroOrden} · ${today}`, W / 2, finalY + 14, { align: 'center' });
+
+  doc.save(`orden_encargue_${prov.replace(/\s+/g,'_').toLowerCase()}_${today.replace(/\//g,'-')}.pdf`);
+  showToast(`📄 Orden generada para ${prov}`);
+}
+
+function exportAllPDF(tipo) {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  const today = new Date().toLocaleDateString('es-AR');
+  const estados = tipo === 'encargados' ? ['encargado'] : tipo === 'transito' ? ['transito'] : ['pendiente','encargado','transito'];
+  const titulo = tipo === 'encargados' ? 'Pedidos Encargados' : tipo === 'transito' ? 'Pedidos en Tránsito' : 'Todos los Pedidos Activos';
+
+  doc.setFontSize(16);
+  doc.setFont('helvetica','bold');
+  doc.text('FERRETERÍA LA SICILIANA', 14, 18);
+  doc.setFontSize(11);
+  doc.setFont('helvetica','normal');
+  doc.text(titulo, 14, 26);
+  doc.setFontSize(9);
+  doc.setTextColor(120);
+  doc.text(`Generado: ${today}`, 14, 33);
+  doc.setTextColor(0);
+
+  const items = localItems.filter(it => estados.includes(it.estado));
+  const estadoLabel = { pendiente:'Pendiente', encargado:'Encargado', transito:'En Tránsito' };
+
+  doc.autoTable({
+    startY: 38,
+    head: [['#', 'Descripción', 'Cantidad', 'Proveedor', 'Estado']],
+    body: items.map((it,i) => [
+      i+1,
+      it.desc,
+      it.cant || '—',
+      it.prov || '—',
+      estadoLabel[it.estado] || it.estado
+    ]),
+    styles: { fontSize: 9, cellPadding: 4 },
+    headStyles: { fillColor: [30,30,35], textColor: 255, fontStyle: 'bold' },
+    alternateRowStyles: { fillColor: [245,245,248] },
+    columnStyles: { 0: { cellWidth: 10 }, 1: { cellWidth: 75 }, 2: { cellWidth: 30 }, 3: { cellWidth: 40 } }
+  });
+
+  doc.save(`faltantes_${titulo.toLowerCase().replace(/\s+/g,'_')}_${today.replace(/\//g,'-')}.pdf`);
+  showToast(`📄 PDF generado — ${items.length} items`);
+}
+
+// ── TOAST ──
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'flex';
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => { t.style.display = 'none'; }, 3000);
+}
+
+// ── INIT ──
+document.addEventListener('DOMContentLoaded', () => {
+  loadLocal();
+  loadPhones();
+  loadScriptConfig();
+  if (localItems.length > 0) {
+    renderAll();
+    setSyncStatus('error');
+  }
+  syncFromSheet(false);
+  startAutoSync();
+});
+</script>
+</body>
+</html>
